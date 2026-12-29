@@ -84,8 +84,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: bash .github/scripts/web-wrap.sh
 
-      - name: Build APK
-        if: steps.app.outputs.kind != 'none'
+       - name: Create debug keystore
+        run: |
+          mkdir -p "_temp/ai-studio-to-apk/src"
+          keytool -genkeypair -v -keystore "_temp/ai-studio-to-apk/src/debug.keystore" -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"     - name: Build APK
+ - name: Build APK
+            if: steps.app.outputs.kind != 'none'
         env:
           GRADLE_CMD: ${{ steps.app.outputs.kind == 'android' && 'gradle' || './gradlew' }}
           FILE_BASE: ${{ steps.app.outputs.file_base }}
